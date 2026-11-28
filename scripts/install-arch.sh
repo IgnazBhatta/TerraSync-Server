@@ -44,12 +44,12 @@ if [ "${TERRASYNC_NO_DEPS:-0}" != "1" ]; then
     $SUDO pacman -S --needed --noconfirm rclone xdg-utils zenity || \
       warn "some optional packages could not be installed; continuing"
 
-    if ! need wine; then
-      say "Installing Wine (needed to host TerrariaServer.exe)..."
-      if ! $SUDO pacman -S --needed --noconfirm wine; then
+    if ! need wine || ! need winetricks; then
+      say "Installing Wine and winetricks (to host TerrariaServer.exe)..."
+      if ! $SUDO pacman -S --needed --noconfirm wine winetricks; then
         warn "Wine could not be installed."
         warn "Enable the [multilib] repository in /etc/pacman.conf and run:"
-        warn "  sudo pacman -Syu && sudo pacman -S wine"
+        warn "  sudo pacman -Syu && sudo pacman -S wine winetricks"
         warn "You can still use the app for sync, or point it at a native server binary."
       fi
     fi
@@ -136,5 +136,9 @@ esac
 if ! need wine; then
   echo
   warn "Wine is missing, so a Windows TerrariaServer.exe cannot run yet."
-  echo "      Enable [multilib], then: sudo pacman -S wine"
+  echo "      Enable [multilib], then: sudo pacman -S wine winetricks"
+else
+  echo "  If TerrariaServer.exe does not start, install the .NET runtime once:"
+  echo "      winetricks dotnet48"
+  echo
 fi

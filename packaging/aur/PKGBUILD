@@ -11,6 +11,7 @@ license=('MIT')
 depends=('glibc' 'rclone' 'xdg-utils')
 optdepends=(
   'wine: host a Windows TerrariaServer.exe on Linux'
+  'winetricks: install the .NET Framework into the Wine prefix (dotnet48)'
   'zenity: graphical file picker in Settings'
 )
 makedepends=('go')

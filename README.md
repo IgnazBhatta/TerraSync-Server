@@ -39,7 +39,7 @@ Built for the simplest possible setup: two people, one world, no paid host.
 | Server | `TerrariaServer.exe` (Steam/GOG copy) or a native Linux server binary |
 | Cloud | `rclone` with a remote, or a local folder |
 | Network | ZeroTier/Tailscale, a VPN, or a forwarded port |
-| Wine (Linux, only for `.exe`) | `wine` + multilib repo enabled |
+| Wine (Linux, only for `.exe`) | `wine` + multilib repo, and `winetricks dotnet48` once |
 
 > **Journey mode note.** TShock does not support Journey mode, so this project
 > does not use it. On Linux the *vanilla Windows* `TerrariaServer.exe` is run
@@ -100,6 +100,20 @@ Useful environment variables (for the `curl | bash` form):
 | `TERRASYNC_VERSION=v1.0.0` | install a specific tag instead of the latest |
 | `TERRASYNC_NO_DEPS=1` | skip `pacman` and only install the app |
 | `TERRASYNC_PREFIX=$HOME/.local` | install prefix (`bin/`, `share/`) |
+
+#### Wine and .NET
+
+Terraria 1.4.5 is a .NET Framework 4.x application. On a fresh Wine prefix,
+install the runtime once (this downloads Microsoft's installer):
+
+```bash
+sudo pacman -S winetricks
+winetricks dotnet48
+```
+
+Then choose `TerrariaServer.exe` in **Settings** and press **Start server**.
+If you already play Terraria through Steam/Proton, that prefix already has the
+runtime the game needs.
 
 Uninstall: `rm ~/.local/bin/terrariasync ~/.local/share/applications/terrariasync.desktop`
 and `rm -r ~/.config/TerrariaSync`.
