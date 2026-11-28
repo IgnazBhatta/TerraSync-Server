@@ -1,0 +1,9 @@
+[Desktop Entry]
+Type=Application
+Name=TerraSync Server
+Comment=Shared Terraria world server
+Exec=terrariasync
+Icon=applications-games
+Terminal=false
+Categories=Game;
+Keywords=terraria;server;

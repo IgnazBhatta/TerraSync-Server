@@ -1,0 +1,289 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TerrariaSync</title>
+<link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="brand">
+      <div class="logo">🌳</div>
+      <div>
+        <h1>TerrariaSync</h1>
+        <div class="sub" id="worldName">loading…</div>
+      </div>
+    </div>
+    <div class="head-right">
+      <div id="cloudBadge" class="badge">cloud</div>
+      <button class="iconbtn" id="quitBtn" title="Close TerrariaSync">⏻</button>
+    </div>
+  </header>
+
+  <div id="offlineBar" class="banner error hidden">Can't reach the TerrariaSync app. Is it still running?</div>
+  <div id="setupBar" class="banner hidden">
+    <span>Finish setup: choose your TerrariaServer.exe and world.</span>
+    <button class="small" data-goto="settings">Open settings</button>
+  </div>
+  <div id="cloudBar" class="banner warn hidden">
+    <span id="cloudBarText">Cloud storage isn't connected yet.</span>
+    <button class="small" data-goto="settings">Set up cloud</button>
+  </div>
+  <div id="lockBar" class="banner warn hidden">
+    <span id="lockText"></span>
+  </div>
+
+  <nav class="tabs">
+    <button class="tab active" data-tab="play">Play</button>
+    <button class="tab" data-tab="versions">Versions</button>
+    <button class="tab" data-tab="backups">Backups</button>
+    <button class="tab" data-tab="log">Log</button>
+    <button class="tab" data-tab="settings">Settings</button>
+  </nav>
+
+  <main>
+
+    <!-- ---------------------------------------------------------- PLAY -->
+    <section id="tab-play" class="tabpane active">
+      <div class="grid2">
+        <div class="card hero">
+          <div class="statusline">
+            <span id="dot" class="dot"></span>
+            <span id="phaseText">Ready</span>
+            <span id="uptime" class="uptime"></span>
+          </div>
+          <button id="startStop" class="bigbtn">Start server</button>
+          <div class="row center gap8">
+            <button id="offlineStart" class="small danger hidden">Start without syncing</button>
+          </div>
+          <div id="phaseHint" class="hint center"></div>
+
+          <div id="xfer" class="xfer hidden">
+            <div class="xferhead">
+              <span id="xferLabel">Uploading…</span>
+              <span id="xferPct" class="mono">0%</span>
+            </div>
+            <div class="xferbar"><div id="xferFill" class="xferfill"></div></div>
+            <div class="xferfoot">
+              <span id="xferBytes">—</span>
+              <span id="xferSpeed">—</span>
+              <span id="xferEta"></span>
+            </div>
+          </div>
+
+          <div class="chips">
+            <div class="chip">
+              <div class="chiplabel">This PC</div>
+              <div class="chipval"><b id="localVer">v—</b> <span id="localFlag" class="flag"></span></div>
+              <div class="chipmeta" id="localMeta">—</div>
+            </div>
+            <div class="chip">
+              <div class="chiplabel">Cloud</div>
+              <div class="chipval"><b id="cloudVer">v—</b></div>
+              <div class="chipmeta" id="cloudMeta">—</div>
+            </div>
+          </div>
+
+          <div class="playersbox">
+            <div class="chiplabel">Players online</div>
+            <div id="players" class="players"><span class="hint">Server isn't running.</span></div>
+          </div>
+        </div>
+
+        <div class="stack">
+          <div class="card">
+            <h2>Join address</h2>
+            <div class="joinrow">
+              <code id="joinAddr" class="mono">—</code>
+              <button id="copyJoin" class="small">Copy</button>
+            </div>
+            <div class="hint" id="joinHint">ZeroTier has to be connected on both PCs. In Terraria: Multiplayer → Join via IP.</div>
+          </div>
+
+          <div class="card">
+            <h2>Quick actions</h2>
+            <div class="row gap8">
+              <button id="syncBtn" class="small">Sync now</button>
+              <button id="backupBtn" class="small">Backup now</button>
+            </div>
+            <div class="hint" id="lastSync">—</div>
+          </div>
+
+          <div class="card">
+            <h2>World</h2>
+            <div class="kv"><span>File</span><span class="mono ellipsis" id="worldFile">—</span></div>
+            <div class="kv"><span>Size</span><span id="worldSize">—</span></div>
+            <div class="kv"><span>Checksum</span><span class="mono" id="worldHash">—</span></div>
+            <div class="row gap8" style="margin-top:10px">
+              <button class="small" id="openWorlds">Open world folder</button>
+              <button class="small" id="openSaves">Local safety copies</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------ VERSIONS -->
+    <section id="tab-versions" class="tabpane">
+      <div class="card">
+        <div class="row between">
+          <div>
+            <h2>Version history</h2>
+            <div class="hint">Every time the server stops, the world is uploaded as a new version if it changed. The newest version replaces the old files in the cloud — older versions are not kept unless they're a backup.</div>
+          </div>
+          <button id="initCloudBtn" class="small hidden">Initialize cloud from this PC</button>
+        </div>
+        <div id="versionsBody" class="list"><div class="hint">Loading…</div></div>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------- BACKUPS -->
+    <section id="tab-backups" class="tabpane">
+      <div class="card">
+        <div class="row between">
+          <div>
+            <h2>Manual backup</h2>
+            <div class="hint">Backups never replace anything. Automatic backups are made every N versions (set in Settings).</div>
+          </div>
+        </div>
+        <div class="row gap8" style="margin-top:12px">
+          <input id="backupLabel" class="input" placeholder="label (optional), e.g. before hardmode" maxlength="32">
+          <button id="backupNowBtn" class="small primary">Backup now</button>
+        </div>
+        <div class="usage" id="usageWrap">
+          <div class="usagebar"><div id="usageFill"></div></div>
+          <div class="hint" id="usageText">—</div>
+        </div>
+      </div>
+      <div class="card">
+        <h2>Saved backups</h2>
+        <div id="backupsBody" class="list"><div class="hint">Loading…</div></div>
+      </div>
+    </section>
+
+    <!-- ----------------------------------------------------------- LOG -->
+    <section id="tab-log" class="tabpane">
+      <div class="card">
+        <div class="row between">
+          <h2>Server log</h2>
+          <div class="row gap8">
+            <label class="check"><input type="checkbox" id="autoScroll" checked> auto-scroll</label>
+            <button class="small" id="clearLog">Clear</button>
+          </div>
+        </div>
+        <pre id="log" class="log"></pre>
+      </div>
+    </section>
+
+    <!-- ------------------------------------------------------ SETTINGS -->
+    <section id="tab-settings" class="tabpane">
+      <div class="card">
+        <h2>Terraria</h2>
+        <div class="formgrid">
+          <label>Nickname (shown as "uploaded by")
+            <input id="s_nickname" class="input" placeholder="ignaz-pc">
+          </label>
+          <label>TerrariaServer.exe
+            <span class="inputrow"><input id="s_serverExe" class="input mono" placeholder="C:\...\TerrariaServer.exe"><button class="small" data-pick="exe" data-target="s_serverExe">Browse</button></span>
+          </label>
+          <label>World folder
+            <span class="inputrow"><input id="s_worldDir" class="input mono"><button class="small" data-pick="folder" data-target="s_worldDir">Browse</button></span>
+          </label>
+          <label>World name (without .wld)
+            <input id="s_worldName" class="input" placeholder="Hard">
+          </label>
+          <label>Port
+            <input id="s_port" class="input" type="number" min="1024" max="65535">
+          </label>
+          <label>Max players
+            <input id="s_maxPlayers" class="input" type="number" min="1" max="255">
+          </label>
+          <label>Password (blank = none)
+            <input id="s_password" class="input">
+          </label>
+          <label>MOTD
+            <input id="s_motd" class="input">
+          </label>
+          <label>Autosave (minutes)
+            <input id="s_autosave" class="input" type="number" min="1" max="60">
+          </label>
+          <label>Extra server arguments
+            <input id="s_extraArgs" class="input mono" placeholder="-steam -lobby private">
+          </label>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Cloud storage</h2>
+        <div class="hint">Google Drive free tier (15 GB) is plenty. Files are never deleted by TerrariaSync unless you explicitly remove them.</div>
+        <div class="formgrid" style="margin-top:12px">
+          <label>Backend
+            <select id="s_cloudBackend" class="input">
+              <option value="rclone">rclone (Google Drive, OneDrive, Dropbox…)</option>
+              <option value="local">A folder on this PC (testing)</option>
+            </select>
+          </label>
+          <label>rclone.exe
+            <span class="inputrow"><input id="s_rcloneExe" class="input mono"><button class="small" data-pick="exe" data-target="s_rcloneExe">Browse</button></span>
+          </label>
+          <label>Remote path
+            <input id="s_rcloneRemote" class="input mono" placeholder="gdrive:TerrariaSync">
+          </label>
+          <label>Local folder (only for the "folder" backend)
+            <span class="inputrow"><input id="s_localCloudDir" class="input mono"><button class="small" data-pick="folder" data-target="s_localCloudDir">Browse</button></span>
+          </label>
+          <label>Automatic backup every N versions
+            <input id="s_backupEvery" class="input" type="number" min="1" max="100">
+          </label>
+        </div>
+        <div class="row gap8 wrap" style="margin-top:14px">
+          <button id="testCloudBtn" class="small">Test connection</button>
+          <button id="rcloneSetupBtn" class="small">Set up Google Drive (rclone)</button>
+          <button id="initCloudBtn2" class="small">Initialize cloud from this PC</button>
+          <button id="saveBtn" class="small primary">Save settings</button>
+        </div>
+        <div id="cloudTestResult" class="hint" style="margin-top:10px"></div>
+        <details class="help">
+          <summary>How to connect Google Drive (one time, ~3 minutes)</summary>
+          <ol>
+            <li>Click <b>Set up Google Drive (rclone)</b> — a black terminal window opens.</li>
+            <li>Press <b>n</b> for a new remote, name it <b>gdrive</b>, then type <b>drive</b> for the storage type.</li>
+            <li>Press Enter for client_id and client_secret, choose scope <b>1</b>, Enter for the rest.</li>
+            <li>When asked to use the web browser, press <b>y</b> and log in with the Google account that will hold the world.</li>
+            <li>Come back here and set the remote path to <b>gdrive:TerrariaSync</b>, then press <b>Test connection</b>.</li>
+            <li>On your partner's PC, copy <code>%APPDATA%\rclone\rclone.conf</code> to the same place there — no second login needed.</li>
+          </ol>
+        </details>
+      </div>
+
+      <div class="card">
+        <h2>App</h2>
+        <div class="formgrid">
+          <label>Web UI address
+            <input id="s_listenAddr" class="input mono">
+          </label>
+          <label class="check" style="align-self:end"><input type="checkbox" id="s_openBrowser"> Open the browser when TerrariaSync starts</label>
+        </div>
+        <div class="kv" style="margin-top:14px"><span>Settings file</span><span class="mono ellipsis" id="p_config">—</span></div>
+        <div class="kv"><span>Logs</span><span class="mono ellipsis" id="p_logs">—</span></div>
+        <div class="row gap8" style="margin-top:12px">
+          <button class="small" id="openData">Open app folder</button>
+          <button class="small" id="reloadCfg">Discard changes</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    Times shown in Kathmandu time (NPT). World data stays on your own PCs and in your own cloud account.
+  </footer>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+<script src="/app.js"></script>
+</body>
+</html>

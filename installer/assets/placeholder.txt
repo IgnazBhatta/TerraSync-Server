@@ -1,0 +1,10 @@
+This folder is filled in at build time by scripts/build-installer.ps1.
+
+Expected payload (all git-ignored, never commit):
+  TerrariaSync.exe        the app
+  rclone.exe              cloud sync binary
+  rclone.conf             Google Drive sign-in (optional; empty = user signs in)
+  README.txt              player instructions
+  ZeroTier One.msi        network installer (optional)
+
+See .gitignore. Do not commit rclone.conf: it contains OAuth tokens.

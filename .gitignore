@@ -1,0 +1,39 @@
+# Build output
+/dist/
+/terrariasync
+/terrariasync.exe
+/terrariasync-linux
+*.exe
+*.msi
+*.zip
+*.tar.gz
+*.7z
+
+# Generated installer payloads (large binaries + personal sign-ins)
+/installer/assets/*
+!/installer/assets/placeholder.txt
+
+# Credentials and personal data — never commit these
+rclone.conf
+rclone.conf.*
+*.wld
+*.wld.bak
+*.plr
+*.twld
+/state.json
+/config.json
+/logs/
+/local-backups/
+/last-error.txt
+
+# Test leftovers
+/ts-e2e/
+/probe/out/
+
+# Editors / OS
+.opencode/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+desktop.ini

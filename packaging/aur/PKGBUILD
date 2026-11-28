@@ -1,0 +1,31 @@
+# Maintainer: ignazbhatta
+# Not published to the AUR; build locally with:
+#   makepkg -si
+pkgname=terrariasync
+pkgver=1.0.0
+pkgrel=1
+pkgdesc="Keep one Terraria world in sync between PCs and host the dedicated server"
+arch=('x86_64' 'aarch64')
+url="https://github.com/ignazbhatta/TerraSync-Server"
+license=('MIT')
+depends=('glibc' 'rclone' 'xdg-utils')
+optdepends=(
+  'wine: host a Windows TerrariaServer.exe on Linux'
+  'zenity: graphical file picker in Settings'
+)
+makedepends=('go')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')  # replace with the real hash before submitting to the AUR
+
+build() {
+  cd "TerraSync-Server-$pkgver"
+  export CGO_ENABLED=0
+  go build -trimpath -ldflags "-s -w" -o "$pkgname" .
+}
+
+package() {
+  cd "TerraSync-Server-$pkgver"
+  install -Dm755 "$pkgname" "$pkgdir/usr/bin/$pkgname"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+  install -Dm644 packaging/terrariasync.desktop "$pkgdir/usr/share/applications/$pkgname.desktop"
+}
