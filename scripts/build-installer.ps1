@@ -7,7 +7,10 @@
 # The Google Drive login is copied from %APPDATA%\rclone\rclone.conf, so connect
 # Drive once on THIS PC first (TerrariaSync -> Settings -> Set up Google Drive).
 # Use -AllowNoCloud to build without it (the other PC then has to sign in).
-param([switch]$AllowNoCloud)
+param(
+  [switch]$AllowNoCloud,
+  [string]$ZeroTierNetwork = ''
+)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path $PSScriptRoot -Parent
@@ -105,17 +108,21 @@ if ($AllowNoCloud) {
 }
 
 Write-Host "4/5  Building the setup exe..."
-$netId = ''
-$netDir = 'C:\ProgramData\ZeroTier\One\networks.d'
-if (Test-Path $netDir) {
-  $f = Get-ChildItem $netDir -Filter '*.conf' -ErrorAction SilentlyContinue |
-       Where-Object { $_.Name -match '^[0-9a-f]{16}\.conf$' } | Select-Object -First 1
-  if ($f) { $netId = $f.BaseName }
+$netId = $ZeroTierNetwork
+if (-not $netId -and -not $AllowNoCloud) {
+  $netDir = 'C:\ProgramData\ZeroTier\One\networks.d'
+  if (Test-Path $netDir) {
+    $f = Get-ChildItem $netDir -Filter '*.conf' -ErrorAction SilentlyContinue |
+         Where-Object { $_.Name -match '^[0-9a-f]{16}\.conf$' } | Select-Object -First 1
+    if ($f) { $netId = $f.BaseName }
+  }
 }
 $ldflags = '-s -w'
 if ($netId) {
   $ldflags = "$ldflags -X main.zerotierNetwork=$netId"
   Write-Host "     ZeroTier network baked in: $netId"
+} elseif ($AllowNoCloud) {
+  Write-Host "     No ZeroTier network baked in (generic build; users join their own)."
 } else {
   Write-Warning "No ZeroTier network found on this PC - the setup exe will not join one automatically."
 }
