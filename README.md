@@ -55,7 +55,9 @@ Download from [Releases](https://github.com/ignazbhatta/TerraSync-Server/release
   `TerrariaSync.exe`. Best if you already have rclone/Drive set up.
 - `TerrariaSync-Setup.exe` — a single setup program. It installs the app,
   downloads nothing, and asks **you** to sign in to **your own** Google Drive
-  (no credentials are baked in).
+  (no credentials are baked in). It also does **not** join a ZeroTier network:
+  install ZeroTier yourself and join the same network on both PCs, or use
+  Tailscale / a forwarded port.
 
 Put `rclone.exe` next to `TerrariaSync.exe` (or install rclone system-wide).
 On first run, open **Settings**, check the server/world paths, connect Drive,
